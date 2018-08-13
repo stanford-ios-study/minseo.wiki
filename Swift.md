@@ -36,3 +36,43 @@ var foo: Double {
 }
 ```
 
+#### Access Control
+
+접근제어는 API 내에서 메소드와 변수에 특정 키워드를 사용하여 다른 그룹으로부터 접근을 제어하는 것.
+
+internal : 디폴트. 앱 내에서 접근 가능
+
+Private: 객체 내에서만 접근 가능
+
+Private(set): 호출은 할 수 있지만 값을 설정하지 못함
+
+Fileprivate: Source file 내에서 접근 가능
+
+Public: 프레임워크 밖에서도 접근 가능
+
+Open: 프레임워크 밖에서도 객체에 접근 가능하며, 클래스의 서브 클래스를 만들거나, 상속을 받아서 override도 가능. wide open
+
+#### Extensions
+
+확장을 통해 변수와 상수를 클래스에 추가할 수 있다.
+
+값을 저장할 수 없다.
+
+#### enum
+
+값 타입. 저장공간은 없음. 
+
+switch / break / fall through / mutating
+
+#### Optionals
+
+옵셔널 체인
+
+일종의 enum. 값을 가지거나 가지지 않는 두 가지. 
+
+``` swift
+enum Optional<T> {
+        case none
+        case some(<T>)
+    }
+```
