@@ -221,6 +221,105 @@ let newView = UIVIew()
 
 ### Layers
 
+```swift
+var layer: CALayer
+
+var cornerRadius: CGFloat
+var borderWidth: CGFloat
+var borderColor: CGColor?
+```
+
+- CGColor는 코어그래픽스에서 쓰는 색깔이다. not UIColor
+- CALayer는 UIKit Layer 아래, CGLayer 위에 있음. 코어 애니메이션 레이어의 매커니즘이 이 사이에서 UIKit Layer 아래, CGLayer 위에서 일어나므로 UIColor 구조체 사용이 불가하다.
 
 
-#### Demo : Enum
+
+### Drawing Text
+
+### Fonts
+
+- preferred font : 사용자가 만들었거나 요청한 컨텐츠에 대해서는 선호하는 폰트를 사용한다. 
+- system fonts : 버튼 제목 등에는 시스템 폰트를 사용한다.
+
+
+
+### Drawing Image
+
+이미지를 서브뷰로 추가해 원할 때 뷰에서 이미지를 드로잉한다.
+
+```swift
+var image: UIImage? = UIImage(named: "foo")
+```
+
+- Asset.xcassets 에 foo.jpg 파일을 넣는다. 
+- 이미지를 찾지 못했을 때 nil을 리턴하기도 하므로 옵셔널
+- 파일 시스템에서 이미지를 가져오기도 한다. 
+
+
+
+### bounds change?
+
+1. 서브뷰가 있다면, layoutSubviews나 Autolayout을 고려한다.
+
+   - bounds가 바뀐다면 layoutSubviews라는 메시지를 받게된d다. 
+
+     ```swift
+     override func layoutSubviews() {
+         super.layoutSubviews()
+     }
+     ```
+
+   - 만약 Autolayout이 있는 경우, Autolayout의 제한조건이 새로운 프레임의 위치를 결정해줄 것이다. 즉, Autolayout를 안쓴 경우 저 메소드를 쓴다.
+
+2. 드로잉 한 것이 있다면 ContentMode에서 새로 드로잉을 할 지 결정한다.
+
+   ```swift
+   var contentMode: UIViewContentMode
+   ```
+
+   - bounds가 바뀌었을 때 (기기가 회전했을 때 등) iOS는 무조건 새로 그리진 않는다.
+     1. 새로 드로잉하지 않고 몇 몇 군데의 bit만 움직인다.
+     2. 화면 비율을 고려하지 않고, 비트를 늘이거나 줄여서 새로운 공간에 맞춘다.
+     3. 새로 그린다.
+
+
+
+## Demo : Enum
+
+```swift
+// enum : 고정된 원시값을 각 경우마다 연관지을 수 있다.
+// objc의 열거형이 정수형이었기 때문에 수많은 원시값이 하위 호환성을 지원한다.
+enum Rank: CustomStringConvertible {
+    var description: String
+    
+    case ace
+    case face(String)
+    case numeric(Int)
+    
+    var order: Int {
+        switch self {
+        case .ace: return 1
+        case .numeric(let pips): return pips
+        // where 은 가능한 모든 경우의 수를 따지지 않는다.
+        case .face(let kind) where kind == "J": return 11
+        case .face(let kind) where kind == "Q": return 12
+        case .face(let kind) where kind == "K": return 13
+        default: return 0
+        }
+    }
+    
+    static var all: [Rank] {
+        var allRanks = [Rank.ace]
+        for pips in 2...10 {
+            allRanks.append(Rank.numeric(pips))
+        }
+        allRanks += [Rank.face("J"), Rank.face("Q"), Rank.face("K")]
+        return allRanks
+    }
+}
+
+// CustomStringConvertible 프로토콜은 콘솔에서 출력할 때 유용함 (description property 선언 필요)
+var description: String { return "\(rank)\(suit)" }
+    
+```
+
